@@ -1,216 +1,811 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GSC &amp; GA4 Regex Filters (RE2) — meyiLNET</title>
+  <title>GSC &amp; GA4 Custom Regex Filters (RE2) — EN &amp; TR | meyiLNET</title>
+  <meta name="description" content="RE2-compliant custom regex filter pack for Google Search Console and GA4 (including AI Search / GEO tracking), covering both English and Turkish search patterns." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0c1117;
-      --card: #151c26;
-      --border: #253041;
-      --text: #e6edf3;
-      --muted: #8b98a9;
-      --accent: #22c55e;
-      --accent-soft: rgba(34, 197, 94, 0.12);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #0b0f14;
+      --surface: #111720;
+      --surface-2: #161e2a;
+      --border: #232d3d;
+      --border-hover: #36455c;
+      --text: #eef2f6;
+      --text-secondary: #9aa7b8;
+      --text-muted: #6c7a8e;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-border: rgba(16, 185, 129, 0.3);
+      --code-bg: #080b10;
+      --code-text: #a7f3d0;
+      --callout-bg: rgba(59, 130, 246, 0.08);
+      --callout-border: #3b82f6;
+      --badge-query-bg: rgba(16, 185, 129, 0.12);
+      --badge-query-fg: #34d399;
+      --badge-page-bg: rgba(59, 130, 246, 0.12);
+      --badge-page-fg: #60a5fa;
+      --badge-ga4-bg: rgba(245, 158, 11, 0.12);
+      --badge-ga4-fg: #fbbf24;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
+
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-2: #f0f3f7;
+      --border: #d8dee6;
+      --border-hover: #b8c2cf;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.1);
+      --accent-border: rgba(5, 150, 105, 0.28);
+      --code-bg: #f1f5f9;
+      --code-text: #065f46;
+      --callout-bg: #eff6ff;
+      --callout-border: #2563eb;
+      --badge-query-bg: #ecfdf5;
+      --badge-query-fg: #047857;
+      --badge-page-bg: #eff6ff;
+      --badge-page-fg: #1d4ed8;
+      --badge-ga4-bg: #fffbeb;
+      --badge-ga4-fg: #b45309;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
-    h1 { margin: 0 0 6px; font-size: 1.65rem; letter-spacing: -0.02em; }
-    .sub { margin: 0; color: var(--muted); font-size: 0.95rem; }
-    .lang-toggle { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .brand-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .icon-link:hover { border-color: var(--border-hover); color: var(--text); }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
     .lang-toggle button {
-      border: 0; background: transparent; color: var(--muted); padding: 6px 12px;
-      border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8rem;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
     }
-    .lang-toggle button.active { background: var(--accent); color: #062111; }
+    .lang-toggle button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    .hero { margin-bottom: 24px; }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+    .hero-desc {
+      margin: 0 0 20px;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 78ch;
+    }
+    .hero-desc strong { color: var(--text); font-weight: 600; }
+
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .guide-title {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .guide-steps {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .guide-steps li {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+    .guide-label {
+      font-weight: 700;
+      color: var(--text);
+      min-width: 44px;
+    }
+    .guide-path {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .callout {
+      border-left: 3px solid var(--callout-border);
+      background: var(--callout-bg);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    .callout strong { color: var(--text); }
+    .callout code {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
     .controls {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px; margin-bottom: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 12px;
+      box-shadow: var(--shadow);
     }
-    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
-    .field input, .field select {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
-      font-size: 0.9rem; font-family: inherit;
+    @media (max-width: 760px) {
+      .controls { grid-template-columns: 1fr; }
     }
-    .list { display: grid; gap: 12px; }
-    .item {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px 16px; display: grid; gap: 8px;
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
     }
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .item-title { font-weight: 600; font-size: 0.96rem; }
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .field input::placeholder { color: var(--text-muted); }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab:hover { border-color: var(--border-hover); color: var(--text); }
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .count-info {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .section-group { margin-bottom: 26px; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .grid { display: grid; gap: 10px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: grid;
+      gap: 9px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: var(--border-hover); }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+    .card-title { font-weight: 600; font-size: 0.92rem; color: var(--text); }
     .badge {
-      font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(34,197,94,0.28);
-    }
-    .code-row { display: flex; align-items: center; gap: 10px; }
-    code {
-      flex: 1; font-family: var(--mono); font-size: 0.84rem;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 7px;
-      padding: 9px 11px; overflow-x: auto; white-space: nowrap; color: #c9f7d5;
-    }
-    .copy-btn {
-      background: #1f2a38; color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 8px 12px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
       white-space: nowrap;
     }
+    .badge-query { background: var(--badge-query-bg); color: var(--badge-query-fg); }
+    .badge-page { background: var(--badge-page-bg); color: var(--badge-page-fg); }
+    .badge-ga4 { background: var(--badge-ga4-bg); color: var(--badge-ga4-fg); }
+
+    .code-row { display: flex; align-items: center; gap: 8px; }
+    .pattern-code {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+      color: var(--code-text);
+      user-select: all;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 13px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
     .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .copy-btn.copied { background: var(--accent); color: #062111; border-color: var(--accent); }
-    footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; text-align: center; }
-    footer a { color: var(--accent); text-decoration: none; }
+    .copy-btn.copied { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .card-note { margin: 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    footer a { color: var(--text-secondary); text-decoration: none; font-weight: 500; }
+    footer a:hover { color: var(--accent); }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1 id="pageTitle">GSC &amp; GA4 Regex Filtreleri (RE2)</h1>
-        <p class="sub" id="pageSub">Google Search Console ve GA4 için tek tıkla kopyalanabilir RE2 filtre seti.</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://github.com/meyiLNET/gsc-custom-regex-filters" target="_blank" rel="noopener">
+        <span class="brand-mark">.*</span>
+        <span>GSC &amp; GA4 Regex Filters</span>
+        <span class="brand-pill">RE2</span>
+      </a>
+      <div class="top-actions">
+        <a class="icon-link" href="https://github.com/meyiLNET/gsc-custom-regex-filters" target="_blank" rel="noopener">GitHub</a>
+        <a class="icon-link" href="./patterns.json" target="_blank" rel="noopener">JSON</a>
+        <button class="icon-link" id="themeToggle" type="button" aria-label="Toggle theme">Light</button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="btnEn" class="active" type="button">EN</button>
+          <button id="btnTr" type="button">TR</button>
+        </div>
       </div>
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button id="btnTr" class="active" type="button">Türkçe</button>
-        <button id="btnEn" type="button">English</button>
-      </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="controls">
-      <div class="field">
-        <label for="scopeFilter" id="lblScope">Platform / Alan</label>
-        <select id="scopeFilter">
-          <option value="all">Tümü / All</option>
-          <option value="GSC Query">GSC Query</option>
-          <option value="GSC Page">GSC Page</option>
-          <option value="GA4 Session Source">GA4 Session Source</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="brandInput" id="lblBrand">Marka Adı (12. filtreyi özelleştirir)</label>
-        <input id="brandInput" type="text" placeholder="meyil, meyilnet, meyil net" />
-      </div>
-      <div class="field">
-        <label for="exactInput" id="lblExact">Tam Eşleşme Kelimesi (13. filtre)</label>
-        <input id="exactInput" type="text" placeholder="teknik seo" />
+  <div class="container">
+    <section class="hero">
+      <h1 id="heroTitle">GSC &amp; GA4 Custom Regex Filters (RE2)</h1>
+      <p class="hero-desc" id="heroDesc"></p>
+
+      <div class="guide-card">
+        <p class="guide-title" id="guideTitle"></p>
+        <ul class="guide-steps">
+          <li>
+            <span class="guide-label">GSC:</span>
+            <span class="guide-path" id="gscPath"></span>
+          </li>
+          <li>
+            <span class="guide-label">GA4:</span>
+            <span class="guide-path" id="ga4Path"></span>
+          </li>
+        </ul>
+        <div class="callout" id="caseNote"></div>
       </div>
     </section>
 
-    <main class="list" id="filterList"></main>
+    <section class="controls" aria-label="Filter controls">
+      <div class="field">
+        <label for="searchInput" id="lblSearch"></label>
+        <input id="searchInput" type="search" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="brandInput" id="lblBrand"></label>
+        <input id="brandInput" type="text" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="exactInput" id="lblExact"></label>
+        <input id="exactInput" type="text" autocomplete="off" />
+      </div>
+    </section>
+
+    <div class="tabs-row">
+      <div class="tabs" id="categoryTabs" role="tablist"></div>
+      <span class="count-info" id="countInfo"></span>
+    </div>
+
+    <main id="filterContainer"></main>
 
     <footer>
-      <span id="footerText">Hazırlayan:</span> <a href="https://meyil.net" target="_blank" rel="noopener">Mert Yıldız · meyil.net</a> · RE2 Syntax
+      <div>
+        <span id="footerBy"></span> <a href="https://meyil.net" target="_blank" rel="noopener">Mert Yıldız · meyil.net</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/meyiLNET/gsc-custom-regex-filters/blob/main/README.md" target="_blank" rel="noopener">README (EN)</a>
+        <a href="https://github.com/meyiLNET/gsc-custom-regex-filters/blob/main/README.tr.md" target="_blank" rel="noopener">README (TR)</a>
+        <a href="https://meyil.net/webmaster-araclari" target="_blank" rel="noopener" id="toolsLink"></a>
+      </div>
     </footer>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
+    const I18N = {
+      en: {
+        heroTitle: "GSC & GA4 Custom Regex Filters (RE2)",
+        heroDesc: "A practical, copy-paste collection of <strong>RE2-compliant</strong> regular expressions for <strong>Google Search Console (GSC)</strong> and <strong>Google Analytics 4 (GA4)</strong> — covering both <strong>English</strong> and <strong>Turkish</strong> search patterns (including Turkish suffix/character handling and sentence-final question structures).",
+        guideTitle: "Every pattern below uses valid RE2 syntax so you can paste it directly into:",
+        gscPath: "Performance -> Search results -> + Add filter -> Query / Page -> Custom (regex)",
+        ga4Path: "Reports / Explorations -> Filter -> Session source / medium -> matches regex",
+        caseNote: "<strong>Case-sensitivity note:</strong> Google Search Console RE2 filters are case-sensitive by default. Patterns below include <code>(?i)</code> where needed so uppercase/lowercase variants are not missed. Use pattern <strong>#12</strong> with <em>Doesn't match regex</em> to isolate pure non-brand organic traffic.",
+        lblSearch: "Search filters",
+        phSearch: "e.g. AI, pricing, parameter, pagination...",
+        lblBrand: "Brand variants (customizes #12)",
+        phBrand: "yourbrand, your brand, yurbrand",
+        lblExact: "Exact keyword (customizes #13)",
+        phExact: "technical seo audit",
+        tabs: { all: "All", intent: "Buyer & Intent", structure: "Length & Brand", technical: "URL & Tech Audits", ga4: "GA4 & AI Search" },
+        sections: {
+          intent: ["1. Buyer & Search Intent Filters", "GSC — Query"],
+          structure: ["2. Query Length, Freshness & Brand Splits", "GSC — Query"],
+          technical: ["3. URL & Technical Leak Audits", "GSC — Page"],
+          ga4: ["4. GA4 AI Search (GEO) & Organic Channel Filters", "GA4 — Session Source"]
+        },
+        copy: "Copy",
+        copied: "Copied",
+        toast: "Regex copied to clipboard",
+        empty: "No matching regex filters found.",
+        showing: (n, total) => n + " / " + total + " patterns",
+        footerBy: "Maintained by",
+        toolsLink: "Free SEO & Webmaster Tools",
+        themeLight: "Light",
+        themeDark: "Dark"
+      },
+      tr: {
+        heroTitle: "GSC & GA4 Özel Regex Filtreleri (RE2)",
+        heroDesc: "<strong>Google Search Console (GSC)</strong> ve <strong>Google Analytics 4 (GA4)</strong> için kopyala-yapıştır kullanıma hazır, <strong>RE2 uyumlu</strong> düzenli ifade koleksiyonu — hem <strong>İngilizce</strong> hem de <strong>Türkçe</strong> arama yapısına (eklemeli dil, Türkçe karakter varyasyonları ve sonda gelen soru kalıpları) özel olarak uyarlanmıştır.",
+        guideTitle: "Aşağıdaki tüm desenler geçerli RE2 sözdizimindedir; doğrudan şuraya yapıştırabilirsiniz:",
+        gscPath: "Performans -> Arama sonuçları -> + Filtre ekle -> Sorgu / Sayfa -> Özel (regex)",
+        ga4Path: "Raporlar / Keşifler -> Filtre -> Oturum kaynağı / aracısı -> normal ifadeyle eşleşiyor",
+        caseNote: "<strong>Büyük/küçük harf notu:</strong> Google Search Console RE2 filtreleri varsayılan olarak büyük/küçük harfe duyarlıdır. Aşağıdaki desenlerde büyük/küçük harf varyasyonlarının kaçmaması için gereken yerlerde <code>(?i)</code> bulunur. <strong>12 numaralı</strong> deseni <em>Regex ile eşleşmeyen</em> seçeneğiyle kullanarak saf marka dışı (non-brand) trafiği ayırabilirsiniz.",
+        lblSearch: "Filtrelerde ara",
+        phSearch: "ör. yapay zeka, fiyat, parametre, sayfalama...",
+        lblBrand: "Marka varyasyonları (12. filtreyi günceller)",
+        phBrand: "meyil, meyilnet, meyil net",
+        lblExact: "Tam eşleşme kelimesi (13. filtre)",
+        phExact: "teknik seo analizi",
+        tabs: { all: "Tümü", intent: "Arama Niyeti", structure: "Uzunluk & Marka", technical: "URL & Teknik Denetim", ga4: "GA4 & Yapay Zekâ" },
+        sections: {
+          intent: ["1. Arama ve Satın Alma Niyeti Filtreleri", "GSC — Sorgu"],
+          structure: ["2. Sorgu Uzunluğu, Güncellik ve Marka Ayrımı", "GSC — Sorgu"],
+          technical: ["3. URL ve Teknik İndeks Sızıntısı Denetimi", "GSC — Sayfa"],
+          ga4: ["4. GA4 Yapay Zekâ (GEO) ve Arama Kanalı Filtreleri", "GA4 — Oturum Kaynağı"]
+        },
+        copy: "Kopyala",
+        copied: "Kopyalandı",
+        toast: "Regex panoya kopyalandı",
+        empty: "Aramanızla eşleşen regex filtresi bulunamadı.",
+        showing: (n, total) => n + " / " + total + " desen",
+        footerBy: "Geliştirici:",
+        toolsLink: "Ücretsiz Webmaster Araçları",
+        themeLight: "Açık Tema",
+        themeDark: "Koyu Tema"
+      }
+    };
+
     const FILTERS = [
-      { id: 1, scope: "GSC Query", en: ["Question queries (FAQ & AI Overviews)", "(?i)^(who|what|where|when|why|how|can|does|is|are)\\b"], tr: ["Soru sorguları (SSS ve AI Overview hedefleri)", "(?i)(nedir|nas[ıi]l|neden|ne zaman|nerede|hangisi|ka[çc] tl|m[ıi]d[ıi]r)"] },
-      { id: 2, scope: "GSC Query", en: ["Commercial & comparison intent", "(?i)\\b(best|top|vs|versus|alternative|alternatives|compare|comparison|review|reviews)\\b"], tr: ["Satın alma ve karşılaştırma niyeti", "(?i)(en iyi|kar[şs][ıi]la[şs]t[ıi]rma|alternatif|yorumlar|tavsiye|\\bvs\\b)"] },
-      { id: 3, scope: "GSC Query", en: ["Pricing, cost & discount intent", "(?i)\\b(price|pricing|cost|cheap|free|discount|coupon|plan|plans)\\b"], tr: ["Fiyat, indirim ve kampanya aramaları", "(?i)(fiyat|[üu]cret|ucuz|indirim|kupon|kampanya|[üu]cretsiz)"] },
-      { id: 4, scope: "GSC Query", en: ["Tools, software & templates", "(?i)\\b(tool|tools|software|app|plugin|extension|template|generator|calculator)\\b"], tr: ["Araç, eklenti, yazılım ve şablon aramaları", "(?i)(ara[çc]|yaz[ıi]l[ıi]m|uygulama|eklenti|tema|[şs]ablon|olu[şs]turucu|hesaplama)"] },
-      { id: 5, scope: "GSC Query", en: ["Local buying intent", "(?i)\\b(near me|agency|consultant|company|services|local|in [a-z]+)\\b"], tr: ["Yerel hizmet ve ajans niyeti", "(?i)(yak[ıi]n[ıi]mda|ajans|dan[ıi][şs]man|firma|hizmetleri|servis|ustas[ıi])"] },
-      { id: 6, scope: "GSC Query", en: ["How-to & tutorial intent", "(?i)\\b(how to|guide|tutorial|checklist|playbook|example|examples|steps)\\b"], tr: ["Nasıl yapılır ve rehber aramaları", "(?i)(nas[ıi]l yap[ıi]l[ıi]r|rehber|e[ğg]itim|[öo]rnek|ad[ıi]m ad[ıi]m|kurulum)"] },
-      { id: 7, scope: "GSC Query", en: ["Troubleshooting & error queries", "(?i)\\b(fix|error|issue|not working|broken|slow|problem|solved)\\b"], tr: ["Sorun giderme ve hata aramaları", "(?i)(hata|sorun|[çc][öo]z[üu]m|[çc]al[ıi][şs]m[ıi]yor|yava[şs]|bozuk|d[üu]zeltme)"] },
-      { id: 8, scope: "GSC Query", en: ["Long-tail queries (5+ words)", "^(\\S+\\s+){4,}\\S+$"], tr: ["Uzun kuyruklu sorgular (5+ kelime)", "^(\\S+\\s+){4,}\\S+$"] },
-      { id: 9, scope: "GSC Query", en: ["Conversational / AI-style prompts (8+ words)", "^(\\S+\\s+){7,}\\S+$"], tr: ["Konuşma dili / yapay zekâ tarzı sorgular (8+ kelime)", "^(\\S+\\s+){7,}\\S+$"] },
-      { id: 10, scope: "GSC Query", en: ["Short head terms (1–2 words)", "^\\S+(\\s+\\S+)?$"], tr: ["Kısa ana terimler (1–2 kelime)", "^\\S+(\\s+\\S+)?$"] },
-      { id: 11, scope: "GSC Query", en: ["Year-stamped queries (refresh targets)", "\\b202[4-7]\\b"], tr: ["Yıl içeren sorgular (güncelleme fırsatları)", "\\b202[4-7]\\b"] },
-      { id: 12, scope: "GSC Query", en: ["Brand & misspellings (use with Doesn't match for non-brand)", "(?i)(yourbrand|your brand|yurbrand)"], tr: ["Marka ve yazım hataları (marka dışı için tersini kullanın)", "(?i)(markaniz|marka ad[ıi]|markan[ıi]z)"] },
-      { id: 13, scope: "GSC Query", en: ["Exact-match single query", "^exact target keyword$"], tr: ["Tam eşleşen tek sorgu kontrolü", "^hedef anahtar kelime$"] },
-      { id: 14, scope: "GSC Page", en: ["Blog / guide subfolders", "/(blog|guides|resources)/"], tr: ["Blog ve rehber klasörleri", "/(blog|rehber|makale|kaynaklar)/"] },
-      { id: 15, scope: "GSC Page", en: ["Money / product / service pages", "/(pricing|features|products|solutions|services)/"], tr: ["Hizmet, ürün ve fiyat sayfaları", "/(fiyat|urun|[üu]r[üu]n|hizmet|cozum|[çc][öo]z[üu]m)/"] },
-      { id: 16, scope: "GSC Page", en: ["URL parameters leaking into Google's index", "\\?"], tr: ["İndekse sızan URL parametreleri", "\\?"] },
-      { id: 17, scope: "GSC Page", en: ["Non-HTTPS URLs still getting impressions", "^http://"], tr: ["Hâlâ gösterim alan HTTP (HTTPS dışı) URL'ler", "^http://"] },
-      { id: 18, scope: "GSC Page", en: ["Paginated archive URLs receiving impressions", "(/page/[0-9]+|[?&]page=[0-9]+)"], tr: ["Gösterim alan sayfalama / arşiv URL'leri", "(/page/[0-9]+|/sayfa/[0-9]+|[?&](page|sf|sayfa)=[0-9]+)"] },
-      { id: 19, scope: "GA4 Session Source", en: ["AI search & assistant referrals (GEO)", "(?i)(chatgpt|openai|perplexity|claude\\.ai|copilot\\.microsoft|gemini\\.google|you\\.com|meta\\.ai)"], tr: ["Yapay zekâ arama ve asistan trafikleri (GEO)", "(?i)(chatgpt|openai|perplexity|claude\\.ai|copilot\\.microsoft|gemini\\.google|you\\.com|meta\\.ai)"] },
-      { id: 20, scope: "GA4 Session Source", en: ["Search engine & AI referral comparison", "(?i)(google|bing|duckduckgo|yahoo|ecosia|brave|perplexity|chatgpt)"], tr: ["Klasik arama motorları ve AI kaynak karşılaştırması", "(?i)(google|bing|yandex|duckduckgo|yahoo|brave|perplexity|chatgpt)"] }
+      { id: 1, category: "intent", scope: "GSC Query", en: { title: "Question queries (FAQ & AI Overviews)", pattern: "(?i)^(who|what|where|when|why|how|can|does|is|are)\\b" }, tr: { title: "Soru sorguları (SSS ve AI Overview hedefleri)", pattern: "(?i)(nedir|nas[ıi]l|neden|ne zaman|nerede|hangisi|ka[çc] tl|m[ıi]d[ıi]r)" } },
+      { id: 2, category: "intent", scope: "GSC Query", en: { title: "Commercial & comparison intent", pattern: "(?i)\\b(best|top|vs|versus|alternative|alternatives|compare|comparison|review|reviews)\\b" }, tr: { title: "Satın alma ve karşılaştırma niyeti", pattern: "(?i)(en iyi|kar[şs][ıi]la[şs]t[ıi]rma|alternatif|yorumlar|tavsiye|\\bvs\\b)" } },
+      { id: 3, category: "intent", scope: "GSC Query", en: { title: "Pricing, cost & discount intent", pattern: "(?i)\\b(price|pricing|cost|cheap|free|discount|coupon|plan|plans)\\b" }, tr: { title: "Fiyat, indirim ve kampanya aramaları", pattern: "(?i)(fiyat|[üu]cret|ucuz|indirim|kupon|kampanya|[üu]cretsiz)" } },
+      { id: 4, category: "intent", scope: "GSC Query", en: { title: "Tools, software & templates", pattern: "(?i)\\b(tool|tools|software|app|plugin|extension|template|generator|calculator)\\b" }, tr: { title: "Araç, eklenti, yazılım ve şablon aramaları", pattern: "(?i)(ara[çc]|yaz[ıi]l[ıi]m|uygulama|eklenti|tema|[şs]ablon|olu[şs]turucu|hesaplama)" } },
+      { id: 5, category: "intent", scope: "GSC Query", en: { title: "Local buying intent", pattern: "(?i)\\b(near me|agency|consultant|company|services|local|in [a-z]+)\\b" }, tr: { title: "Yerel hizmet ve ajans niyeti", pattern: "(?i)(yak[ıi]n[ıi]mda|ajans|dan[ıi][şs]man|firma|hizmetleri|servis|ustas[ıi])" } },
+      { id: 6, category: "intent", scope: "GSC Query", en: { title: "How-to & step-by-step tutorial intent", pattern: "(?i)\\b(how to|guide|tutorial|checklist|playbook|example|examples|steps)\\b" }, tr: { title: "Nasıl yapılır ve rehber aramaları", pattern: "(?i)(nas[ıi]l yap[ıi]l[ıi]r|rehber|e[ğg]itim|[öo]rnek|ad[ıi]m ad[ıi]m|kurulum)" } },
+      { id: 7, category: "intent", scope: "GSC Query", en: { title: "Troubleshooting & error queries", pattern: "(?i)\\b(fix|error|issue|not working|broken|slow|problem|solved)\\b" }, tr: { title: "Sorun giderme ve hata aramaları", pattern: "(?i)(hata|sorun|[çc][öo]z[üu]m|[çc]al[ıi][şs]m[ıi]yor|yava[şs]|bozuk|d[üu]zeltme)" } },
+      { id: 8, category: "structure", scope: "GSC Query", en: { title: "Long-tail queries (5+ words)", pattern: "^(\\S+\\s+){4,}\\S+$" }, tr: { title: "Uzun kuyruklu sorgular (5+ kelime)", pattern: "^(\\S+\\s+){4,}\\S+$" } },
+      { id: 9, category: "structure", scope: "GSC Query", en: { title: "Conversational / AI-style prompts (8+ words)", pattern: "^(\\S+\\s+){7,}\\S+$" }, tr: { title: "Konuşma dili / yapay zekâ tarzı sorgular (8+ kelime)", pattern: "^(\\S+\\s+){7,}\\S+$" } },
+      { id: 10, category: "structure", scope: "GSC Query", en: { title: "Short head terms (1–2 words)", pattern: "^\\S+(\\s+\\S+)?$" }, tr: { title: "Kısa ana terimler (1–2 kelime)", pattern: "^\\S+(\\s+\\S+)?$" } },
+      { id: 11, category: "structure", scope: "GSC Query", en: { title: "Year-stamped queries (content refresh targets)", pattern: "\\b202[4-7]\\b" }, tr: { title: "Yıl içeren sorgular (içerik güncelleme fırsatları)", pattern: "\\b202[4-7]\\b" } },
+      { id: 12, category: "structure", scope: "GSC Query", en: { title: "Brand & common misspellings", pattern: "(?i)(yourbrand|your brand|yurbrand)", note: "Use with 'Doesn't match regex' to isolate pure non-brand organic traffic." }, tr: { title: "Marka ve yaygın yazım hataları", pattern: "(?i)(markaniz|marka ad[ıi]|markan[ıi]z)", note: "Saf marka dışı (non-brand) trafiği görmek için 'Regex ile eşleşmeyen' olarak uygulayın." } },
+      { id: 13, category: "structure", scope: "GSC Query", en: { title: "Exact-match single query check", pattern: "^exact target keyword$" }, tr: { title: "Tam eşleşen tek sorgu kontrolü", pattern: "^hedef anahtar kelime$" } },
+      { id: 14, category: "technical", scope: "GSC Page", en: { title: "Isolate blog or guide subfolders", pattern: "/(blog|guides|resources)/" }, tr: { title: "Blog ve rehber klasörlerini ayırma", pattern: "/(blog|rehber|makale|kaynaklar)/" } },
+      { id: 15, category: "technical", scope: "GSC Page", en: { title: "Isolate money, product & pricing pages", pattern: "/(pricing|features|products|solutions|services)/" }, tr: { title: "Hizmet, ürün ve fiyat sayfalarını ayırma", pattern: "/(fiyat|urun|[üu]r[üu]n|hizmet|cozum|[çc][öo]z[üu]m)/" } },
+      { id: 16, category: "technical", scope: "GSC Page", en: { title: "Spot URL parameters leaking into Google's index", pattern: "\\?" }, tr: { title: "İndekse sızan URL parametrelerini yakalama", pattern: "\\?" } },
+      { id: 17, category: "technical", scope: "GSC Page", en: { title: "Catch non-HTTPS URLs still getting impressions", pattern: "^http://" }, tr: { title: "Hâlâ gösterim alan HTTP (HTTPS dışı) URL'ler", pattern: "^http://" } },
+      { id: 18, category: "technical", scope: "GSC Page", en: { title: "Find paginated archive URLs receiving impressions", pattern: "(/page/[0-9]+|[?&]page=[0-9]+)" }, tr: { title: "Gösterim alan sayfalama / arşiv URL'leri", pattern: "(/page/[0-9]+|/sayfa/[0-9]+|[?&](page|sf|sayfa)=[0-9]+)" } },
+      { id: 19, category: "ga4", scope: "GA4 Session Source", en: { title: "All major AI search & assistant referrals (GEO)", pattern: "(?i)(chatgpt|openai|perplexity|claude\\.ai|copilot\\.microsoft|gemini\\.google|you\\.com|meta\\.ai)" }, tr: { title: "Yapay zekâ arama ve asistan trafikleri (GEO)", pattern: "(?i)(chatgpt|openai|perplexity|claude\\.ai|copilot\\.microsoft|gemini\\.google|you\\.com|meta\\.ai)" } },
+      { id: 20, category: "ga4", scope: "GA4 Session Source", en: { title: "Search engine & AI referral comparison split", pattern: "(?i)(google|bing|duckduckgo|yahoo|ecosia|brave|perplexity|chatgpt)" }, tr: { title: "Klasik arama motorları ve AI kaynak karşılaştırması", pattern: "(?i)(google|bing|yandex|duckduckgo|yahoo|brave|perplexity|chatgpt)" } }
     ];
 
-    let lang = "tr";
-    const listEl = document.getElementById("filterList");
-    const scopeEl = document.getElementById("scopeFilter");
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") === "tr" ? "tr" : "en";
+    let activeCategory = "all";
+    let theme = localStorage.getItem("gsc_regex_theme") || "dark";
+
+    const containerEl = document.getElementById("filterContainer");
+    const tabsEl = document.getElementById("categoryTabs");
+    const countEl = document.getElementById("countInfo");
+    const searchEl = document.getElementById("searchInput");
     const brandEl = document.getElementById("brandInput");
     const exactEl = document.getElementById("exactInput");
+    const toastEl = document.getElementById("toast");
+    const themeBtn = document.getElementById("themeToggle");
 
-    const escRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    const escRegex = (s) => s.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/[{}]/g, "\\$&");
 
     function getPattern(f) {
       if (f.id === 12 && brandEl.value.trim()) {
         const parts = brandEl.value.split(",").map(s => s.trim()).filter(Boolean).map(escRegex);
-        if (parts.length) return `(?i)(${parts.join("|")})`;
+        if (parts.length) return "(?i)(" + parts.join("|") + ")";
       }
       if (f.id === 13 && exactEl.value.trim()) {
-        return `^${escRegex(exactEl.value.trim())}$`;
+        return "^" + escRegex(exactEl.value.trim()) + "$";
       }
-      return f[lang][1];
+      return f[lang].pattern;
     }
 
-    function render() {
-      const scope = scopeEl.value;
-      const items = FILTERS.filter(f => scope === "all" || f.scope === scope);
-      listEl.innerHTML = "";
-      items.forEach(f => {
-        const pattern = getPattern(f);
-        const card = document.createElement("article");
-        card.className = "item";
-        card.innerHTML = `
-          <div class="item-top">
-            <span class="item-title">${f.id}. ${f[lang][0]}</span>
-            <span class="badge">${f.scope}</span>
-          </div>
-          <div class="code-row">
-            <code></code>
-            <button class="copy-btn" type="button">${lang === "tr" ? "Kopyala" : "Copy"}</button>
-          </div>
-        `;
-        card.querySelector("code").textContent = pattern;
-        const btn = card.querySelector(".copy-btn");
-        btn.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(pattern);
-          btn.textContent = lang === "tr" ? "Kopyalandı" : "Copied";
-          btn.classList.add("copied");
-          setTimeout(() => {
-            btn.textContent = lang === "tr" ? "Kopyala" : "Copy";
-            btn.classList.remove("copied");
-          }, 1200);
+    function badgeClass(scope) {
+      if (scope === "GSC Page") return "badge-page";
+      if (scope.startsWith("GA4")) return "badge-ga4";
+      return "badge-query";
+    }
+
+    function renderTabs() {
+      const t = I18N[lang].tabs;
+      tabsEl.innerHTML = "";
+      ["all", "intent", "structure", "technical", "ga4"].forEach(key => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (activeCategory === key ? " active" : "");
+        btn.textContent = t[key];
+        btn.addEventListener("click", () => {
+          activeCategory = key;
+          renderTabs();
+          renderFilters();
         });
-        listEl.appendChild(card);
+        tabsEl.appendChild(btn);
       });
+    }
+
+    function renderFilters() {
+      const q = searchEl.value.trim().toLowerCase();
+      const t = I18N[lang];
+
+      const matched = FILTERS.filter(f => {
+        if (activeCategory !== "all" && f.category !== activeCategory) return false;
+        if (!q) return true;
+        const pattern = getPattern(f).toLowerCase();
+        return f[lang].title.toLowerCase().includes(q) || pattern.includes(q) || f.scope.toLowerCase().includes(q);
+      });
+
+      countEl.textContent = t.showing(matched.length, FILTERS.length);
+      containerEl.innerHTML = "";
+
+      if (!matched.length) {
+        containerEl.innerHTML = '<div class="empty-state">' + t.empty + '</div>';
+        return;
+      }
+
+      const order = ["intent", "structure", "technical", "ga4"];
+      order.forEach(cat => {
+        const items = matched.filter(f => f.category === cat);
+        if (!items.length) return;
+
+        const sec = document.createElement("section");
+        sec.className = "section-group";
+        sec.innerHTML = '<h2 class="section-heading"><span>' + t.sections[cat][0] + '</span><span class="section-sub">' + t.sections[cat][1] + '</span></h2><div class="grid"></div>';
+        const grid = sec.querySelector(".grid");
+
+        items.forEach(f => {
+          const pattern = getPattern(f);
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML =
+            '<div class="card-top">' +
+              '<div class="card-title-wrap"><span class="num">#' + f.id + '</span><span class="card-title"></span></div>' +
+              '<span class="badge ' + badgeClass(f.scope) + '">' + f.scope + '</span>' +
+            '</div>' +
+            '<div class="code-row"><code class="pattern-code"></code><button class="copy-btn" type="button">' + t.copy + '</button></div>' +
+            (f[lang].note ? '<p class="card-note">' + f[lang].note + '</p>' : '');
+          card.querySelector(".card-title").textContent = f[lang].title;
+          card.querySelector(".pattern-code").textContent = pattern;
+
+          const btn = card.querySelector(".copy-btn");
+          btn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(pattern);
+            } catch {
+              const tmp = document.createElement("textarea");
+              tmp.value = pattern;
+              document.body.appendChild(tmp);
+              tmp.select();
+              document.execCommand("copy");
+              tmp.remove();
+            }
+            btn.textContent = t.copied;
+            btn.classList.add("copied");
+            showToast(t.toast);
+            setTimeout(() => {
+              btn.textContent = I18N[lang].copy;
+              btn.classList.remove("copied");
+            }, 1300);
+          });
+
+          grid.appendChild(card);
+        });
+
+        containerEl.appendChild(sec);
+      });
+    }
+
+    function applyTheme(next) {
+      theme = next;
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("gsc_regex_theme", next);
+      themeBtn.textContent = next === "dark" ? I18N[lang].themeLight : I18N[lang].themeDark;
     }
 
     function setLang(next) {
       lang = next;
+      const t = I18N[lang];
       document.documentElement.lang = next;
-      document.getElementById("btnTr").classList.toggle("active", next === "tr");
       document.getElementById("btnEn").classList.toggle("active", next === "en");
-      document.getElementById("pageTitle").textContent = next === "tr" ? "GSC & GA4 Regex Filtreleri (RE2)" : "GSC & GA4 Regex Filters (RE2)";
-      document.getElementById("pageSub").textContent = next === "tr"
-        ? "Google Search Console ve GA4 için tek tıkla kopyalanabilir RE2 filtre seti."
-        : "One-click copyable RE2 regex filter pack for Google Search Console & GA4.";
-      document.getElementById("lblScope").textContent = next === "tr" ? "Platform / Alan" : "Platform / Scope";
-      document.getElementById("lblBrand").textContent = next === "tr" ? "Marka Adı (12. filtreyi özelleştirir)" : "Brand Variants (customizes #12)";
-      document.getElementById("lblExact").textContent = next === "tr" ? "Tam Eşleşme Kelimesi (13. filtre)" : "Exact Keyword (customizes #13)";
-      document.getElementById("footerText").textContent = next === "tr" ? "Hazırlayan:" : "Maintained by:";
-      render();
+      document.getElementById("btnTr").classList.toggle("active", next === "tr");
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").innerHTML = t.heroDesc;
+      document.getElementById("guideTitle").textContent = t.guideTitle;
+      document.getElementById("gscPath").textContent = t.gscPath;
+      document.getElementById("ga4Path").textContent = t.ga4Path;
+      document.getElementById("caseNote").innerHTML = t.caseNote;
+      document.getElementById("lblSearch").textContent = t.lblSearch;
+      searchEl.placeholder = t.phSearch;
+      document.getElementById("lblBrand").textContent = t.lblBrand;
+      brandEl.placeholder = t.phBrand;
+      document.getElementById("lblExact").textContent = t.lblExact;
+      exactEl.placeholder = t.phExact;
+      document.getElementById("footerBy").textContent = t.footerBy;
+      document.getElementById("toolsLink").textContent = t.toolsLink;
+      themeBtn.textContent = theme === "dark" ? t.themeLight : t.themeDark;
+      renderTabs();
+      renderFilters();
     }
 
-    document.getElementById("btnTr").addEventListener("click", () => setLang("tr"));
     document.getElementById("btnEn").addEventListener("click", () => setLang("en"));
-    scopeEl.addEventListener("change", render);
-    brandEl.addEventListener("input", render);
-    exactEl.addEventListener("input", render);
-    render();
+    document.getElementById("btnTr").addEventListener("click", () => setLang("tr"));
+    themeBtn.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+    searchEl.addEventListener("input", renderFilters);
+    brandEl.addEventListener("input", renderFilters);
+    exactEl.addEventListener("input", renderFilters);
+
+    applyTheme(theme);
+    setLang(lang);
   </script>
 </body>
 </html>
