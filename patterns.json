@@ -1,0 +1,271 @@
+{
+  "meta": {
+    "name": "gsc-custom-regex-filters",
+    "version": "1.0.0",
+    "syntax": "RE2",
+    "author": "Mert Yıldız (meyiLNET)",
+    "url": "https://meyil.net"
+  },
+  "filters": [
+    {
+      "id": 1,
+      "scope": "GSC Query",
+      "category": "intent",
+      "en": {
+        "title": "Question queries (FAQ & AI Overviews)",
+        "pattern": "(?i)^(who|what|where|when|why|how|can|does|is|are)\\b"
+      },
+      "tr": {
+        "title": "Soru sorguları (SSS ve AI Overview hedefleri)",
+        "pattern": "(?i)(nedir|nas[ıi]l|neden|ne zaman|nerede|hangisi|ka[çc] tl|m[ıi]d[ıi]r)"
+      }
+    },
+    {
+      "id": 2,
+      "scope": "GSC Query",
+      "category": "intent",
+      "en": {
+        "title": "Commercial & comparison intent",
+        "pattern": "(?i)\\b(best|top|vs|versus|alternative|alternatives|compare|comparison|review|reviews)\\b"
+      },
+      "tr": {
+        "title": "Satın alma ve karşılaştırma niyeti",
+        "pattern": "(?i)(en iyi|kar[şs][ıi]la[şs]t[ıi]rma|alternatif|yorumlar|tavsiye|\\bvs\\b)"
+      }
+    },
+    {
+      "id": 3,
+      "scope": "GSC Query",
+      "category": "intent",
+      "en": {
+        "title": "Pricing, cost & discount intent",
+        "pattern": "(?i)\\b(price|pricing|cost|cheap|free|discount|coupon|plan|plans)\\b"
+      },
+      "tr": {
+        "title": "Fiyat, indirim ve kampanya aramaları",
+        "pattern": "(?i)(fiyat|[üu]cret|ucuz|indirim|kupon|kampanya|[üu]cretsiz)"
+      }
+    },
+    {
+      "id": 4,
+      "scope": "GSC Query",
+      "category": "intent",
+      "en": {
+        "title": "Tools, software & templates",
+        "pattern": "(?i)\\b(tool|tools|software|app|plugin|extension|template|generator|calculator)\\b"
+      },
+      "tr": {
+        "title": "Araç, eklenti, yazılım ve şablon aramaları",
+        "pattern": "(?i)(ara[çc]|yaz[ıi]l[ıi]m|uygulama|eklenti|tema|[şs]ablon|olu[şs]turucu|hesaplama)"
+      }
+    },
+    {
+      "id": 5,
+      "scope": "GSC Query",
+      "category": "intent",
+      "en": {
+        "title": "Local buying intent",
+        "pattern": "(?i)\\b(near me|agency|consultant|company|services|local|in [a-z]+)\\b"
+      },
+      "tr": {
+        "title": "Yerel hizmet ve ajans niyeti",
+        "pattern": "(?i)(yak[ıi]n[ıi]mda|ajans|dan[ıi][şs]man|firma|hizmetleri|servis|ustas[ıi])"
+      }
+    },
+    {
+      "id": 6,
+      "scope": "GSC Query",
+      "category": "intent",
+      "en": {
+        "title": "How-to & tutorial intent",
+        "pattern": "(?i)\\b(how to|guide|tutorial|checklist|playbook|example|examples|steps)\\b"
+      },
+      "tr": {
+        "title": "Nasıl yapılır ve rehber aramaları",
+        "pattern": "(?i)(nas[ıi]l yap[ıi]l[ıi]r|rehber|e[ğg]itim|[öo]rnek|ad[ıi]m ad[ıi]m|kurulum)"
+      }
+    },
+    {
+      "id": 7,
+      "scope": "GSC Query",
+      "category": "intent",
+      "en": {
+        "title": "Troubleshooting & error queries",
+        "pattern": "(?i)\\b(fix|error|issue|not working|broken|slow|problem|solved)\\b"
+      },
+      "tr": {
+        "title": "Sorun giderme ve hata aramaları",
+        "pattern": "(?i)(hata|sorun|[çc][öo]z[üu]m|[çc]al[ıi][şs]m[ıi]yor|yava[şs]|bozuk|d[üu]zeltme)"
+      }
+    },
+    {
+      "id": 8,
+      "scope": "GSC Query",
+      "category": "structure",
+      "en": {
+        "title": "Long-tail queries (5+ words)",
+        "pattern": "^(\\S+\\s+){4,}\\S+$"
+      },
+      "tr": {
+        "title": "Uzun kuyruklu sorgular (5+ kelime)",
+        "pattern": "^(\\S+\\s+){4,}\\S+$"
+      }
+    },
+    {
+      "id": 9,
+      "scope": "GSC Query",
+      "category": "structure",
+      "en": {
+        "title": "Conversational / AI-style prompts (8+ words)",
+        "pattern": "^(\\S+\\s+){7,}\\S+$"
+      },
+      "tr": {
+        "title": "Konuşma dili / yapay zekâ tarzı sorgular (8+ kelime)",
+        "pattern": "^(\\S+\\s+){7,}\\S+$"
+      }
+    },
+    {
+      "id": 10,
+      "scope": "GSC Query",
+      "category": "structure",
+      "en": {
+        "title": "Short head terms (1–2 words)",
+        "pattern": "^\\S+(\\s+\\S+)?$"
+      },
+      "tr": {
+        "title": "Kısa ana terimler (1–2 kelime)",
+        "pattern": "^\\S+(\\s+\\S+)?$"
+      }
+    },
+    {
+      "id": 11,
+      "scope": "GSC Query",
+      "category": "structure",
+      "en": {
+        "title": "Year-stamped queries (refresh targets)",
+        "pattern": "\\b202[4-7]\\b"
+      },
+      "tr": {
+        "title": "Yıl içeren sorgular (güncelleme fırsatları)",
+        "pattern": "\\b202[4-7]\\b"
+      }
+    },
+    {
+      "id": 12,
+      "scope": "GSC Query",
+      "category": "structure",
+      "en": {
+        "title": "Brand & misspellings (use with Doesn't match for non-brand)",
+        "pattern": "(?i)(yourbrand|your brand|yurbrand)"
+      },
+      "tr": {
+        "title": "Marka ve yazım hataları (marka dışı için tersini kullanın)",
+        "pattern": "(?i)(markaniz|marka ad[ıi]|markan[ıi]z)"
+      }
+    },
+    {
+      "id": 13,
+      "scope": "GSC Query",
+      "category": "structure",
+      "en": {
+        "title": "Exact-match single query",
+        "pattern": "^exact target keyword$"
+      },
+      "tr": {
+        "title": "Tam eşleşen tek sorgu kontrolü",
+        "pattern": "^hedef anahtar kelime$"
+      }
+    },
+    {
+      "id": 14,
+      "scope": "GSC Page",
+      "category": "technical",
+      "en": {
+        "title": "Blog / guide subfolders",
+        "pattern": "/(blog|guides|resources)/"
+      },
+      "tr": {
+        "title": "Blog ve rehber klasörleri",
+        "pattern": "/(blog|rehber|makale|kaynaklar)/"
+      }
+    },
+    {
+      "id": 15,
+      "scope": "GSC Page",
+      "category": "technical",
+      "en": {
+        "title": "Money / product / service pages",
+        "pattern": "/(pricing|features|products|solutions|services)/"
+      },
+      "tr": {
+        "title": "Hizmet, ürün ve fiyat sayfaları",
+        "pattern": "/(fiyat|urun|[üu]r[üu]n|hizmet|cozum|[çc][öo]z[üu]m)/"
+      }
+    },
+    {
+      "id": 16,
+      "scope": "GSC Page",
+      "category": "technical",
+      "en": {
+        "title": "URL parameters leaking into Google's index",
+        "pattern": "\\?"
+      },
+      "tr": {
+        "title": "İndekse sızan URL parametreleri",
+        "pattern": "\\?"
+      }
+    },
+    {
+      "id": 17,
+      "scope": "GSC Page",
+      "category": "technical",
+      "en": {
+        "title": "Non-HTTPS URLs still getting impressions",
+        "pattern": "^http://"
+      },
+      "tr": {
+        "title": "Hâlâ gösterim alan HTTP (HTTPS dışı) URL'ler",
+        "pattern": "^http://"
+      }
+    },
+    {
+      "id": 18,
+      "scope": "GSC Page",
+      "category": "technical",
+      "en": {
+        "title": "Paginated archive URLs receiving impressions",
+        "pattern": "(/page/[0-9]+|[?&]page=[0-9]+)"
+      },
+      "tr": {
+        "title": "Gösterim alan sayfalama / arşiv URL'leri",
+        "pattern": "(/page/[0-9]+|/sayfa/[0-9]+|[?&](page|sf|sayfa)=[0-9]+)"
+      }
+    },
+    {
+      "id": 19,
+      "scope": "GA4 Session Source",
+      "category": "ga4",
+      "en": {
+        "title": "AI search & assistant referrals (GEO)",
+        "pattern": "(?i)(chatgpt|openai|perplexity|claude\\.ai|copilot\\.microsoft|gemini\\.google|you\\.com|meta\\.ai)"
+      },
+      "tr": {
+        "title": "Yapay zekâ arama ve asistan trafikleri (GEO)",
+        "pattern": "(?i)(chatgpt|openai|perplexity|claude\\.ai|copilot\\.microsoft|gemini\\.google|you\\.com|meta\\.ai)"
+      }
+    },
+    {
+      "id": 20,
+      "scope": "GA4 Session Source",
+      "category": "ga4",
+      "en": {
+        "title": "Search engine & AI referral comparison",
+        "pattern": "(?i)(google|bing|duckduckgo|yahoo|ecosia|brave|perplexity|chatgpt)"
+      },
+      "tr": {
+        "title": "Klasik arama motorları ve AI kaynak karşılaştırması",
+        "pattern": "(?i)(google|bing|yandex|duckduckgo|yahoo|brave|perplexity|chatgpt)"
+      }
+    }
+  ]
+}
