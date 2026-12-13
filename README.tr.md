@@ -1,7 +1,7 @@
 # GSC & GA4 Regex Filtreleri (RE2) — Türkçe Uyarlamalı
 
 
-**[English Documentation (README.md)](./README.md)** | **[Canlı İnteraktif Araç](https://meyilnet.github.io/gsc-custom-regex-filters/)** | **[JSON Veri Seti (`patterns.json`)](./patterns.json)**
+**[English Documentation (README.md)](./README.md)** | **[Canlı İnteraktif Araç](https://meyilnet.github.io/gsc-custom-regex-filters/)** | **[AI Agent Skill (`SKILL.md`)](./SKILL.md)** | **[JSON Veri Seti (`patterns.json`)](./patterns.json)**
 
 
 **Google Search Console (GSC)** ve **Google Analytics 4 (GA4)** için kopyala-yapıştır kullanıma hazır, **RE2 uyumlu** düzenli ifade (regex) koleksiyonu.
@@ -95,3 +95,66 @@ Aşağıdaki tüm kurallar bu farklara göre **Türkçeye özel** uyarlanmışt�
 
 **[Canlı İnteraktif Aracı](https://meyilnet.github.io/gsc-custom-regex-filters/)** kullanarak (veya `index.html` dosyasını yerelde açarak):
 - **Türkçe** ve **İngilizce** filtre setleri arasında geçiş yapabilir,
+- Marka adınızı / yazım hatalarını ve yıl aralığını anlık özelleştirebilir,
+- Kategoriye veya platforma (`GSC Query`, `GSC Page`, `GA4`) göre filtreleyebilir,
+- Tek tıkla RE2 desenini kopyalayabilirsiniz.
+
+
+---
+
+
+## Yapay Zekâ Ajan Skill'i Olarak Kullanım (`SKILL.md`)
+
+
+Bu repo **Claude Code**, **Antigravity**, **Cursor** ve **Codex** ile doğrudan çalışacak şekilde **Agent Skill** olarak paketlenmiştir; harici kütüphane veya API gerektirmez (yalnızca Python 3 standart kütüphanesi).
+
+### Kurulum
+```bash
+npx skills add meyiLNET/gsc-custom-regex-filters
+```
+Alternatif olarak bu repoyu ajanınızın skill klasörüne (`~/.claude/skills/gsc-regex-filters` veya `~/.gemini/config/skills/gsc-regex-filters`) kopyalayabilirsiniz.
+
+### Skill Neler Yapar?
+1. **RE2 Filtre Üretimi ve Hata Ayıklama (Tek Başına):** Markanıza, dilinize (TR/EN) ve URL yapınıza özel GSC/GA4 regex'leri üretir; RE2'de geçersiz PCRE yapılarını (lookahead, backreference, boş alternatifler) ve 4.096 karakter sınırını doğrular.
+2. **Yerel GSC CSV Segmentasyonu (API/MCP Gerekmez):** Search Console'dan indirdiğiniz `Queries.csv` veya `Pages.csv` dosyalarını (Türkçe ve İngilizce başlıkları otomatik tanır) `patterns.json` kuralları ve Marka/Marka Dışı ayrımıyla doğrudan raporlar.
+3. **Opsiyonel Canlı GSC MCP Desteği:** Ortamınızda kurulu bir Search Console MCP sunucusu varsa aynı doğrulanmış RE2 filtrelerini canlı veriye uygulayabilir.
+
+### Ajanınıza Verebileceğiniz Örnek Komutlar
+- *"Markam `meyiLNET` için marka dışı ticari niyet ve soru sorgusu GSC regex'i üret, RE2 açısından doğrula."*
+- *"Search Console'da `^(?!.*marka).*$` neden geçersiz regex hatası veriyor? RE2'ye uyumlu düzelt."*
+- *"İndirdiğim `Queries.csv` dosyasını Marka / Marka Dışı olarak ayırıp en yüksek gösterimli soru sorgularını raporla."*
+- *"`Pages.csv` dosyamda URL parametresi, HTTP ve sayfalama sızıntılarını tara."*
+
+### Doğrudan CLI Kullanımı
+```bash
+# Bir regex desenini RE2 uyumu ve örnek sorgularla doğrula
+python scripts/validate_re2.py "(?i)(nedir|nas[ıi]l|fiyat)" --scope gsc-query --test-match "wordpress seo nasil yapilir"
+
+# patterns.json içindeki tüm 40 EN/TR deseni doğrula
+python scripts/validate_re2.py --check-patterns-json patterns.json
+
+# Dışa aktarılan GSC Queries.csv veya Pages.csv dosyasını segmentle
+python scripts/segment_gsc_csv.py Queries.csv --lang tr --brand "markaniz,marka adiniz"
+```
+
+### Repo Yapısı
+```text
+gsc-custom-regex-filters/
+├── SKILL.md                   # Agent Skill talimatları ve 3 katmanlı iş akışı
+├── references/re2-pitfalls.md # RE2 sınırları, PCRE tuzakları ve Türkçe sorgu kuralları
+├── scripts/validate_re2.py    # Sıfır bağımlılıklı RE2 doğrulayıcı ve test aracı
+├── scripts/segment_gsc_csv.py # Yerel GSC Queries.csv / Pages.csv segmentasyon aracı (EN & TR)
+├── patterns.json              # 20 adet EN & TR RE2 deseni (tek veri kaynağı)
+├── index.html                 # İnteraktif web aracı (GitHub Pages)
+├── README.md                  # İngilizce dokümantasyon
+└── README.tr.md               # Türkçe dokümantasyon
+```
+
+
+---
+
+
+## Yazar
+
+
+**Mert Yıldız** — [meyil.net](https://meyil.net) (Teknik SEO, GEO, PHP/WordPress Geliştirme ve E-Ticaret).
